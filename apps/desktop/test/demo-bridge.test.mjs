@@ -230,8 +230,9 @@ test("project.create and project.add_repository reach the list through events", 
 
 test("the New project wizard's calls set up a project that the list shows", async (t) => {
   const { call, model } = await loaded(t);
-  const found = await call("project.discover", { path: "/Users/demo/atlas" });
-  const draft = { project_id: uuidv7(), name: "Atlas", task_prefix: "ATL", folder_mode: "existing", folder_path: "/Users/demo/atlas", repository_path: found.repository_path, purpose: "Try the wizard" };
+  const { paths: [folder] } = await call("project.choose_path", { kind: "folder", prompt: "Choose a working folder" });
+  const found = await call("project.discover", { path: folder });
+  const draft = { project_id: uuidv7(), name: "Atlas", task_prefix: "ATL", folder_mode: "existing", folder_path: folder, repository_path: found.repository_path, purpose: "Try the wizard" };
   await assert.rejects(call("project.validate", { draft: { ...draft, name: "" }, scope: "folder" }));
   assert.deepEqual(await call("project.validate", { draft, scope: "all" }), { ok: true });
   assert.equal((await call("project.github_check", { directory: draft.folder_path, repository: found.suggested_remote.url, create: false })).check.full_name, "demo/atlas");

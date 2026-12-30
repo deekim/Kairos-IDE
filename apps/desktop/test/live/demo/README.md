@@ -24,7 +24,7 @@ The script builds the workspace packages, starts the demo server, and writes 144
 
 `scenarios.process-cover.mjs` checks that Process, Settings and Remote access hide the native preview under them, that it comes back, and that the mode switcher marks one choice (KAI-353).
 
-`scenarios.tour.mjs` creates a project during the first-run tour and checks that the tour moves on (#57).
+`scenarios.tour.mjs` creates a project during the first-run tour and checks that the tour moves on (#57). `test/tour-create-project.test.mjs` runs it in CI.
 
 `scenarios.status-menu.mjs` checks that the status in an agent's pane and in a Supervise pane opens the agent's menu, whole and on top (KAI-335).
 

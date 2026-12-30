@@ -259,7 +259,8 @@ async function main() {
     catch { commit = "unknown"; }
   }
   const { createServer } = await import("vite");
-  const server = await createServer({ configFile: join(here, "vite.demo.config.mjs"), logLevel: "warn" });
+  // Its own cache: the four-panel test serves the demo with other settings, and CI may run both at once.
+  const server = await createServer({ configFile: join(here, "vite.demo.config.mjs"), cacheDir: join(appRoot, "node_modules/.vite-demo-screenshot"), logLevel: "warn" });
   let chrome;
   const results = [];
   try {

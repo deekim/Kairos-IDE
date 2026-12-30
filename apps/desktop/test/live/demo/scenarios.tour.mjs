@@ -1,5 +1,5 @@
 // Issue #57: creating a project during the first-run tour moves the tour on. It used to restart.
-// Run: node apps/desktop/test/live/demo/screenshot.mjs --scenarios <this file> --out <folder>
+// CI runs it through test/tour-create-project.test.mjs. Run: node apps/desktop/test/live/demo/screenshot.mjs --scenarios <this file> --out <folder>
 const PURPOSE = "textarea[placeholder^='What are you building']";
 const next = { clickText: "Next" };
 const fill = (label, value) => [{ eval: `document.querySelector("[aria-label='${label}']").focus()` }, { type: value }];
@@ -20,7 +20,7 @@ export const SCENARIOS = [
   { name: "tour-create-project", query: { fresh: 1 }, steps: [
     { clickText: "Start tour" }, next, next, next, at("Create your first project"),
     { click: "[aria-label='New project']" },
-    ...fill("Project name", "Atlas"), ...fill("Task prefix", "ATL"), ...fill("Existing project folder", "/Users/demo/atlas"),
+    ...fill("Project name", "Atlas"), ...fill("Task prefix", "ATL"), { clickText: "Choose…" },
     ...advance, on("Repository"), ...advance, on("Purpose"),
     { eval: `document.querySelector("${PURPOSE}").focus()` }, { type: "Try the wizard" },
     ...advance, on("Documents"), ...advance, on("Review"), ...advance,

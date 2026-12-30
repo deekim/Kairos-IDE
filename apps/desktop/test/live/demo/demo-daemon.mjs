@@ -374,6 +374,7 @@ export function createDemoDaemon(options = {}) {
       if (!body.draft.folder_path.startsWith("/")) invalid("Choose a working folder.");
       return { ok: true };
     },
+    "project.choose_path": (body) => ({ paths: [body.kind === "documents" ? "/Users/demo/atlas/docs/brief.md" : "/Users/demo/atlas"] }),
     "project.discover": (body) => {
       const remote = { name: "origin", url: `https://github.com/demo/${body.path.split("/").filter(Boolean).at(-1) ?? "project"}` };
       return { repository_path: body.path, remotes: [remote], suggested_remote: remote, documents: [] };
