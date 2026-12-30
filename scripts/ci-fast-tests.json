@@ -304,7 +304,7 @@
         "apps/desktop/test/live/demo/"
       ],
       "files": {
-        "apps/desktop/test/tour-create-project.test.mjs": 15.5
+        "apps/desktop/test/tour-create-project.test.mjs": 13.0
       }
     }
   ],

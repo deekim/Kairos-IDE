@@ -12,18 +12,18 @@ const until = (condition, problem) => ({ eval: `(async () => {
   throw new Error(${JSON.stringify(problem)});
 })()` });
 const at = (title) => until(`document.querySelector("#tour-title")?.textContent === ${JSON.stringify(title)}`, `the tour is not at "${title}"`);
-const on = (step) => until(`document.querySelector(".pw-steps [aria-current]")?.textContent.includes(${JSON.stringify(step)})`, `the wizard is not on ${step}`);
 const PRIMARY = ".pw-footer .primary:not(:disabled)";
-const advance = [{ waitFor: PRIMARY }, { click: PRIMARY }];
+/** Presses the wizard's main button on `step`, once that step shows and the button is on. One runner step, so slow machines settle once. */
+const advance = (step) => until(`document.querySelector(".pw-steps [aria-current]")?.textContent.includes(${JSON.stringify(step)}) && document.querySelector("${PRIMARY}") !== null && (document.querySelector("${PRIMARY}").click(), true)`, `the wizard cannot go on from ${step}`);
 
 export const SCENARIOS = [
-  { name: "tour-create-project", query: { fresh: 1 }, steps: [
+  { name: "tour-create-project", query: { fresh: 1, empty: 1 }, steps: [
     { clickText: "Start tour" }, next, next, next, at("Create your first project"),
     { click: "[aria-label='New project']" },
     ...fill("Project name", "Atlas"), ...fill("Task prefix", "ATL"), { clickText: "Choose…" },
-    ...advance, on("Repository"), ...advance, on("Purpose"),
+    advance("Project"), advance("Repository"), { waitFor: PURPOSE },
     { eval: `document.querySelector("${PURPOSE}").focus()` }, { type: "Try the wizard" },
-    ...advance, on("Documents"), ...advance, on("Review"), ...advance,
+    advance("Purpose"), advance("Documents"), advance("Review"),
     at("Add a task"),
   ] },
 ];
