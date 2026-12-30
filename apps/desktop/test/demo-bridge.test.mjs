@@ -228,6 +228,18 @@ test("project.create and project.add_repository reach the list through events", 
   assert.ok((await launch()).session_id);
 });
 
+test("the New project wizard's calls set up a project that the list shows", async (t) => {
+  const { call, model } = await loaded(t);
+  const found = await call("project.discover", { path: "/Users/demo/atlas" });
+  const draft = { project_id: uuidv7(), name: "Atlas", task_prefix: "ATL", folder_mode: "existing", folder_path: "/Users/demo/atlas", repository_path: found.repository_path, purpose: "Try the wizard" };
+  await assert.rejects(call("project.validate", { draft: { ...draft, name: "" }, scope: "folder" }));
+  assert.deepEqual(await call("project.validate", { draft, scope: "all" }), { ok: true });
+  assert.equal((await call("project.github_check", { directory: draft.folder_path, repository: found.suggested_remote.url, create: false })).check.full_name, "demo/atlas");
+  const made = await call("project.setup", { command_id: uuidv7(), draft });
+  await model.selectProject(made.project_id);
+  assert.equal(model.current.projects.find((p) => p.project_id === draft.project_id)?.name, "Atlas");
+});
+
 test("session.create adds an agent that moves from starting to running; session.terminate ends it", async (t) => {
   const { model, call, events } = await loaded(t, { transitionMs: 15 });
   const task = model.current.tasks.find((row) => row.status === "backlog");
