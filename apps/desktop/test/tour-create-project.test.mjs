@@ -16,6 +16,6 @@ test("creating a project during the first-run tour moves the tour on", { skip: c
   const out = mkdtempSync(join(tmpdir(), "kairos-tour-"));
   t.after(() => rmSync(out, { recursive: true, force: true }));
   const run = spawnSync(process.execPath, [demo("screenshot.mjs"), "--scenarios", demo("scenarios.tour.mjs"), "--out", out, "--no-build"],
-    { encoding: "utf8", env: { ...process.env, KAIROS_CHROME: CHROME }, timeout: 115_000 }); // Under ci:fast's 120 s per test; a hosted Mac took 84 s.
+    { encoding: "utf8", env: { ...process.env, KAIROS_CHROME: CHROME }, timeout: 115_000 }); // Under ci:fast's 120 s per test.
   assert.equal(run.status, 0, `${run.error?.message ?? ""}\n${run.stdout}${run.stderr}`);
 });
