@@ -77,13 +77,18 @@ async function startChrome() {
   const child = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run",
     "--no-default-browser-check", "--disable-background-networking", "--disable-component-update", "--disable-sync", "--hide-scrollbars",
     `--window-size=${WIDTH},${HEIGHT}`, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+  const removeProfile = () => rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  // On SIGTERM Vite's own handler exits the process, so main's finally never runs.
+  const onExit = () => { child.kill("SIGKILL"); removeProfile(); };
+  process.once("exit", onExit);
   const stop = async () => {
     if (child.exitCode === null) {
       const gone = new Promise((done) => child.once("exit", done));
       child.kill("SIGTERM");
       await Promise.race([gone, sleep(3_000).then(() => child.kill("SIGKILL"))]);
     }
-    rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    removeProfile();
+    process.off("exit", onExit);
   };
   try {
     const url = await new Promise((done, fail) => {

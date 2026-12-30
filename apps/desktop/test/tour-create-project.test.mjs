@@ -17,5 +17,5 @@ test("creating a project during the first-run tour moves the tour on", { skip: c
   t.after(() => rmSync(out, { recursive: true, force: true }));
   const run = spawnSync(process.execPath, [demo("screenshot.mjs"), "--scenarios", demo("scenarios.tour.mjs"), "--out", out, "--no-build"],
     { encoding: "utf8", env: { ...process.env, KAIROS_CHROME: CHROME }, timeout: 90_000 });
-  assert.equal(run.status, 0, `${run.stdout}${run.stderr}`);
+  assert.equal(run.status, 0, `${run.error?.message ?? ""}\n${run.stdout}${run.stderr}`);
 });

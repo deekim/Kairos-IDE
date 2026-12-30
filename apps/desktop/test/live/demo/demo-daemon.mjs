@@ -376,7 +376,9 @@ export function createDemoDaemon(options = {}) {
     },
     "project.choose_path": (body) => ({ paths: [body.kind === "documents" ? "/Users/demo/atlas/docs/brief.md" : "/Users/demo/atlas"] }),
     "project.discover": (body) => {
-      const remote = { name: "origin", url: `https://github.com/demo/${body.path.split("/").filter(Boolean).at(-1) ?? "project"}` };
+      const folder = body.path.split("/").filter(Boolean).at(-1) ?? "";
+      const name = folder.toLowerCase().replace(/[^a-z0-9._]+/g, "-").replace(/^-+|-+$/g, "") || "project";
+      const remote = { name: "origin", url: `https://github.com/demo/${name}` };
       return { repository_path: body.path, remotes: [remote], suggested_remote: remote, documents: [] };
     },
     "project.github_check": (body) => {
@@ -384,7 +386,8 @@ export function createDemoDaemon(options = {}) {
       return { account: "demo", ...(name ? { check: { full_name: `demo/${name}`, url: `https://github.com/demo/${name}`, is_available: body.create } } : {}) };
     },
     "project.setup": (body) => mutate("project.setup", body, ["draft"], () => {
-      const { project_id, name, repository_path } = body.draft;
+      const { project_id, name, create_repository, folder_path, new_folder_name } = body.draft;
+      const repository_path = create_repository ? `${folder_path.replace(/\/+$/, "")}/${new_folder_name}` : body.draft.repository_path;
       projects.set(project_id, { project_id, name, revision: 0 });
       files.addRoot(`project:${project_id}`, newProjectFiles(name));
       const repository = repository_path ? { project_id, repository_id: uuidv7(), path: repository_path, integration_ref: "refs/heads/main" } : null;
